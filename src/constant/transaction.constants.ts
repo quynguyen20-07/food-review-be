@@ -1,0 +1,1 @@
+export const TRANSACTION_KEY = 'IS_TRANSACTIONAL';
