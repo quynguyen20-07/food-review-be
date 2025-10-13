@@ -1,11 +1,9 @@
-import { UserEntity } from 'src/entity/user.entity';
+import { DataSource, Repository } from 'typeorm';
 import { Injectable } from '@nestjs/common';
-import { Repository } from 'typeorm';
-import { DataSource } from 'typeorm';
 
 @Injectable()
-export class AuthRepository extends Repository<UserEntity> {
+export class AuthRepository extends Repository<any> {
   constructor(private dataSource: DataSource) {
-    super(UserEntity, dataSource.createEntityManager());
+    super(null, dataSource.createEntityManager());
   }
 }

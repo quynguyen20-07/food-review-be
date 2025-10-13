@@ -1,39 +1,39 @@
-import { AuthRepository } from 'src/repositories/auth.repository';
+import { Transactional } from 'src/decorator/transaction.decorator';
+import { UserRepository } from 'src/repositories/user.repository';
+import { Injectable, BadRequestException } from '@nestjs/common';
+import { TransactionManager } from 'src/transaction';
 import { UserEntity } from 'src/entity/user.entity';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Injectable } from '@nestjs/common';
 import { RegisterDto } from 'src/dto';
 import * as bcrypt from 'bcrypt';
 
 @Injectable()
 export class AuthService {
   constructor(
-    @InjectRepository(UserEntity)
-    private readonly authRepository: AuthRepository,
+    private readonly userRepository: UserRepository,
+    private readonly tm: TransactionManager,
   ) {}
 
+  @Transactional()
   async register(registerDto: RegisterDto): Promise<UserEntity> {
     const { username, email, password } = registerDto;
 
-    const existingUser = await this.authRepository.findOne({
-      where: { email },
-    });
+    const existingUser = await this.userRepository.findOneByEmail(email);
     if (existingUser) {
-      throw new Error('Email already exists');
+      throw new BadRequestException('Email already exists');
     }
 
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(password, salt);
 
-    const user = this.authRepository.create({
+    const user = this.userRepository.create({
       username,
       email,
       password: hashedPassword,
     });
-    return this.authRepository.save(user);
+    return this.userRepository.save(user);
   }
 
-  async findByEmail(email: string): Promise<UserEntity | undefined> {
-    return this.authRepository.findOne({ where: { email } });
+  async findByEmail(email: string): Promise<UserEntity | null> {
+    return this.userRepository.findOneByEmail(email);
   }
 }

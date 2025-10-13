@@ -1,18 +1,27 @@
+import { SnakeNamingStrategy } from 'typeorm-naming-strategies';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Module } from '@nestjs/common';
 
 @Module({
   imports: [
-    TypeOrmModule.forRoot({
-      type: 'postgres',
-      host: 'localhost',
-      port: 5432,
-      username: 'your_username',
-      password: 'your_password',
-      database: 'your_database',
-      entities: ['dist/**/*.entity{.ts,.js}'],
-      synchronize: true, // Set to false in production
+    TypeOrmModule.forRootAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) => ({
+        type: 'postgres',
+        host: configService.get<string>('DB_POSTGRE_HOST'),
+        port: configService.get<number>('DB_POSTGRE_PORT'),
+        database: configService.get<string>('DB_POSTGRE_DATABASE'),
+        username: configService.get<string>('DB_POSTGRE_USERNAME'),
+        password: configService.get<string>('DB_POSTGRE_PASSWORD'),
+        synchronize:
+          configService.get<string>('DB_POSTGRE_SYNCHRONIZE') === 'true',
+        logging: configService.get<string>('DB_POSTGRE_LOGGING') === 'true',
+        entities: [__dirname + '/../modules/**/**/*.entity{.ts,.js}'],
+        namingStrategy: new SnakeNamingStrategy(),
+      }),
     }),
   ],
 })
-export class DbModule {}
+export class DBModule {}

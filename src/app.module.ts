@@ -1,13 +1,13 @@
+import { ConfigModule } from '@nestjs/config';
 import { Module } from '@nestjs/common';
 
+import { TransactionManager } from './transaction';
 import { AuthModule } from './module/auth.module';
-import { AppController } from './app.controller';
-import { DbModule } from './module/db.module';
-import { AppService } from './app.service';
+import { DBModule } from './module/db.module';
 
 @Module({
-  imports: [DbModule, AuthModule],
-  controllers: [AppController],
-  providers: [AppService],
+  imports: [ConfigModule.forRoot({ isGlobal: true }), DBModule, AuthModule],
+  controllers: [],
+  providers: [TransactionManager],
 })
 export class AppModule {}
