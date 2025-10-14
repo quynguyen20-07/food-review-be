@@ -1,14 +1,24 @@
 import { IsEmail, IsString, MinLength } from 'class-validator';
 
-export class RegisterDto {
-  @IsString()
-  @MinLength(3)
-  username: string;
+import { IsOptional } from 'class-validator';
+import { IsEmailOrPhone } from 'src/decorator';
 
+
+export class RegisterDto {
+  @IsOptional()
   @IsEmail()
-  email: string;
+  email?: string;
+
+  @IsOptional()
+  @IsString()
+  phone?: string;
 
   @IsString()
   @MinLength(6)
   password: string;
+
+  @IsEmailOrPhone({
+    message: 'Phone or email is required',
+  })
+  emailOrPhoneCheck: string;
 }

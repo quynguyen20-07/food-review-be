@@ -11,11 +11,18 @@ export class UserRepository extends Repository<UserEntity> {
     return this.save(model, { data: manager });
   }
 
-  async findOneById(id: number): Promise<UserEntity | null> {
+  async findOneById(id: string): Promise<UserEntity | null> {
     return this.findOne({ where: { id } });
   }
 
   async findOneByEmail(email: string): Promise<UserEntity | null> {
     return this.findOne({ where: { email } });
   }
+
+  async findOneByEmailOrPhone(value: string): Promise<UserEntity | null> {
+    return this.findOne({
+      where: [{ email: value }, { phone: value }],
+    });
+  }
+
 }
