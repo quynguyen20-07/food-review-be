@@ -8,7 +8,7 @@ export class UserRepository extends Repository<UserEntity> {
     manager: EntityManager,
     model: Partial<UserEntity>,
   ): Promise<UserEntity> {
-    return this.save(model, { data: manager });
+    return manager.save(UserEntity, model);
   }
 
   async findOneById(id: number): Promise<UserEntity | null> {

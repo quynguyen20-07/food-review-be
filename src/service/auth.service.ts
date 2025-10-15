@@ -1,17 +1,17 @@
 import { Transactional } from 'src/decorator/transaction.decorator';
 import { UserRepository } from 'src/repositories/user.repository';
 import { Injectable, BadRequestException } from '@nestjs/common';
-import { TransactionManager } from 'src/transaction';
 import { UserEntity } from 'src/entity/user.entity';
 import { RegisterDto } from 'src/dto';
 import * as bcrypt from 'bcrypt';
+import { TransactionManager } from 'src/transaction';
 
 @Injectable()
 export class AuthService {
   constructor(
     private readonly userRepository: UserRepository,
     private readonly tm: TransactionManager,
-  ) {}
+  ) { }
 
   @Transactional()
   async register(registerDto: RegisterDto): Promise<UserEntity> {
@@ -30,7 +30,10 @@ export class AuthService {
       email,
       password: hashedPassword,
     });
-    return this.userRepository.save(user);
+
+    return this.tm.withTransaction(async (manager) => {
+      return this.userRepository.saveUser(manager, user);
+    });
   }
 
   async findByEmail(email: string): Promise<UserEntity | null> {

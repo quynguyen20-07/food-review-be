@@ -1,24 +1,24 @@
-import { DataSource, EntityManager } from 'typeorm';
+import { DataSource, EntityManager, QueryRunner } from 'typeorm';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class TransactionManager {
-  constructor(private readonly dataSource: DataSource) {}
+  constructor(private readonly dataSource: DataSource) { }
 
-  async beginTransaction(): Promise<EntityManager> {
-    const queryRunner = this.dataSource.createQueryRunner();
+  async withTransaction<T>(operation: (manager: EntityManager) => Promise<T>): Promise<T> {
+    const queryRunner: QueryRunner = this.dataSource.createQueryRunner();
     await queryRunner.connect();
     await queryRunner.startTransaction();
-    return queryRunner.manager;
-  }
 
-  async commit(manager: EntityManager): Promise<void> {
-    await manager.queryRunner?.commitTransaction();
-    await manager.queryRunner?.release();
-  }
-
-  async rollback(manager: EntityManager): Promise<void> {
-    await manager.queryRunner?.rollbackTransaction();
-    await manager.queryRunner?.release();
+    try {
+      const result = await operation(queryRunner.manager);
+      await queryRunner.commitTransaction();
+      return result;
+    } catch (error) {
+      await queryRunner.rollbackTransaction();
+      throw error;
+    } finally {
+      await queryRunner.release();
+    }
   }
 }
