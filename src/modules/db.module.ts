@@ -18,7 +18,7 @@ import { Module } from '@nestjs/common';
         synchronize:
           configService.get<string>('DB_POSTGRE_SYNCHRONIZE') === 'true',
         logging: configService.get<string>('DB_POSTGRE_LOGGING') === 'true',
-        entities: [__dirname + '/../entity/*.entity{.ts,.js}'],
+        entities: [__dirname + '/../entities/*.entity{.ts,.js}'],
         namingStrategy: new SnakeNamingStrategy(),
       }),
     }),

@@ -12,7 +12,7 @@ import {
 import { UserEntity } from './user.entity';
 import { PostEntity } from './post.entity';
 
-@Entity()
+@Entity('comments')
 export class CommentEntity {
   @PrimaryGeneratedColumn()
   id: number;
