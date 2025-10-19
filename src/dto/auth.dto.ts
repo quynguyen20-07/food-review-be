@@ -1,12 +1,14 @@
-import { IsEmail, IsString, MinLength } from 'class-validator';
+import { IsEmail, IsString, MinLength, ValidateIf } from 'class-validator';
 
 export class RegisterDto {
-  @IsString()
-  @MinLength(3)
-  username: string;
+  @ValidateIf((o) => !o.phone || o.email)
+  @IsEmail({}, { message: 'Invalid email format' })
+  email?: string;
 
-  @IsEmail()
-  email: string;
+  @ValidateIf((o) => !o.email || o.phone)
+  @IsString()
+  @MinLength(10, { message: 'Phone number must be at least 10 characters' })
+  phone?: string;
 
   @IsString()
   @MinLength(6)

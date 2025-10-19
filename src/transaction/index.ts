@@ -3,9 +3,11 @@ import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class TransactionManager {
-  constructor(private readonly dataSource: DataSource) { }
+  constructor(private readonly dataSource: DataSource) {}
 
-  async withTransaction<T>(operation: (manager: EntityManager) => Promise<T>): Promise<T> {
+  async withTransaction<T>(
+    operation: (manager: EntityManager) => Promise<T>,
+  ): Promise<T> {
     const queryRunner: QueryRunner = this.dataSource.createQueryRunner();
     await queryRunner.connect();
     await queryRunner.startTransaction();

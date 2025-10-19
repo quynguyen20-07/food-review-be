@@ -1,4 +1,3 @@
-import { TransactionInterceptor } from 'src/interceptor/transaction.interceptor';
 import { UserRepository } from 'src/repositories/user.repository';
 import { AuthController } from 'src/controller/auth.controller';
 import { AuthService } from 'src/service/auth.service';
@@ -7,17 +6,10 @@ import { UserEntity } from 'src/entity/user.entity';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Module } from '@nestjs/common';
 
-import { DBModule } from './db.module';
-
 @Module({
-  imports: [TypeOrmModule.forFeature([UserEntity]), DBModule],
+  imports: [TypeOrmModule.forFeature([UserEntity])],
   controllers: [AuthController],
-  providers: [
-    AuthService,
-    UserRepository,
-    TransactionManager,
-    TransactionInterceptor,
-  ],
+  providers: [AuthService, UserRepository, TransactionManager],
   exports: [AuthService],
 })
 export class AuthModule {}
