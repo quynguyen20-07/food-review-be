@@ -4,25 +4,20 @@ import {
   PrimaryGeneratedColumn,
   CreateDateColumn,
   UpdateDateColumn,
-  ManyToOne,
+  ManyToMany,
+  JoinTable,
 } from 'typeorm';
 
-import { ConversationEntity } from './conversation.entity';
 import { UserEntity } from './user.entity';
 
-@Entity()
-export class MessageEntity {
+@Entity('conversations')
+export class ConversationEntity {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @ManyToOne(() => ConversationEntity)
-  conversation: ConversationEntity;
-
-  @ManyToOne(() => UserEntity)
-  sender: UserEntity;
-
-  @ManyToOne(() => UserEntity)
-  recipient: UserEntity;
+  @ManyToMany(() => UserEntity)
+  @JoinTable()
+  recipients: UserEntity[];
 
   @Column({ nullable: true })
   text: string;

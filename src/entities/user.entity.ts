@@ -10,7 +10,7 @@ import {
 
 import { PostEntity } from './post.entity';
 
-@Entity()
+@Entity('users')
 export class UserEntity {
   @PrimaryGeneratedColumn()
   id: number;

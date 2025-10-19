@@ -11,7 +11,7 @@ import {
 
 import { UserEntity } from './user.entity';
 
-@Entity()
+@Entity('notifications')
 export class NotifyEntity {
   @PrimaryGeneratedColumn()
   id: number;

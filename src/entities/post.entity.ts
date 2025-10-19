@@ -13,7 +13,7 @@ import {
 import { CommentEntity } from './comment.entity';
 import { UserEntity } from './user.entity';
 
-@Entity()
+@Entity('posts')
 export class PostEntity {
   @PrimaryGeneratedColumn()
   id: number;

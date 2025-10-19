@@ -1,5 +1,6 @@
-import { TransactionManager } from 'src/transaction';
+import { TransactionManager } from 'src/transactions';
 import { EntityManager } from 'typeorm';
+
 
 export function Transactional() {
   return function (
