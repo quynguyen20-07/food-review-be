@@ -1,0 +1,23 @@
+services:
+  food-review-db:
+    image: postgres:16-alpine
+    container_name: ${APP_NAME}-db
+    ports:
+      - ${DB_POSTGRE_PORT}:${DB_POSTGRE_PORT}
+    environment:
+      POSTGRES_USER: ${DB_POSTGRE_USERNAME}
+      POSTGRES_PASSWORD: ${DB_POSTGRE_PASSWORD}
+      POSTGRES_DB: ${DB_POSTGRE_DATABASE}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      food-review-network:
+        aliases:
+          - ${DB_POSTGRE_HOST}
+
+networks:
+  food-review-network:
+    name: food-review-network
+
+volumes:
+  postgres_data:

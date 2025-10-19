@@ -1,42 +1,29 @@
-import {
-  Injectable,
-  NestInterceptor,
-  ExecutionContext,
-  CallHandler,
-} from '@nestjs/common';
-import { TRANSACTION_KEY } from 'src/constant/transaction.constants';
-import { TransactionManager } from 'src/transaction';
-import { Reflector } from '@nestjs/core';
-import { Observable } from 'rxjs';
+import { DataSource, EntityManager } from 'typeorm';
+import { Injectable } from '@nestjs/common';
 
 @Injectable()
-export class TransactionInterceptor implements NestInterceptor {
-  constructor(
-    private readonly tm: TransactionManager,
-    private readonly reflector: Reflector,
-  ) {}
+export class TransactionManager {
+  constructor(private readonly dataSource: DataSource) {}
 
-  async intercept(
-    context: ExecutionContext,
-    next: CallHandler,
-  ): Promise<Observable<any>> {
-    const isTransactional = this.reflector.get<boolean>(
-      TRANSACTION_KEY,
-      context.getHandler(),
-    );
-    if (!isTransactional) return next.handle();
+  async beginTransaction(): Promise<EntityManager> {
+    const queryRunner = this.dataSource.createQueryRunner();
+    await queryRunner.startTransaction();
+    return queryRunner.manager;
+  }
 
-    const manager = await this.tm.beginTransaction();
-    try {
-      const request = context.switchToHttp().getRequest();
-      request.manager = manager;
+  async commit(manager: EntityManager) {
+    const queryRunner = manager.queryRunner;
+    if (queryRunner && queryRunner.isTransactionActive) {
+      await queryRunner.commitTransaction();
+      await queryRunner.release();
+    }
+  }
 
-      const result = await next.handle().toPromise();
-      await this.tm.commit(manager);
-      return result;
-    } catch (error) {
-      await this.tm.rollback(manager);
-      throw error;
+  async rollback(manager: EntityManager) {
+    const queryRunner = manager.queryRunner;
+    if (queryRunner && queryRunner.isTransactionActive) {
+      await queryRunner.rollbackTransaction();
+      await queryRunner.release();
     }
   }
 }

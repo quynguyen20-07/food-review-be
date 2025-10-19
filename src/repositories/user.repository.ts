@@ -1,21 +1,34 @@
-import { UserEntity } from 'src/entity/user.entity';
-import { EntityManager, Repository } from 'typeorm';
+import { DeepPartial, QueryRunner, Repository } from 'typeorm';
+import { InjectRepository } from '@nestjs/typeorm';
 import { Injectable } from '@nestjs/common';
 
+import { UserEntity } from '../entity/user.entity';
+
 @Injectable()
-export class UserRepository extends Repository<UserEntity> {
+export class UserRepository {
+  constructor(
+    @InjectRepository(UserEntity)
+    private readonly repository: Repository<UserEntity>,
+  ) {}
+
   async saveUser(
-    manager: EntityManager,
-    model: Partial<UserEntity>,
-  ): Promise<UserEntity> {
-    return manager.save(UserEntity, model);
+    model: DeepPartial<UserEntity>,
+    queryRunner: QueryRunner,
+  ): Promise<UserEntity | null> {
+    const newUser = this.repository.create(model);
+    return queryRunner.manager.save(UserEntity, newUser);
   }
 
   async findOneById(id: number): Promise<UserEntity | null> {
-    return this.findOne({ where: { id } });
+    return this.repository.findOne({ where: { id } });
   }
 
   async findOneByEmail(email: string): Promise<UserEntity | null> {
-    return this.findOne({ where: { email } });
+    console.log('UserRepository instance:', this.repository);
+    return this.repository.findOne({ where: { email } });
+  }
+
+  async findOneByPhone(phone: string): Promise<UserEntity | null> {
+    return this.repository.findOne({ where: { phone } });
   }
 }
